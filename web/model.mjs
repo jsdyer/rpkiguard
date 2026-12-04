@@ -54,3 +54,13 @@ export function unpack(payload, asn, prefix) {
   const roas = Array.isArray(data.validating_roas) ? data.validating_roas.filter(row => row && prefixOf(row.prefix) && /^\d+$/.test(String(row.origin)) && Number.isInteger(row.max_length)) : [];
   return { state: data.status, validator: data.validator || 'RIPEstat', time: payload.time, roas };
 }
+
+export function explanation(state, asn, prefix) {
+  const network='AS'+asn;
+  return {
+    valid:'Yes. At least one published permission allows '+network+' to announce '+prefix+'.',
+    invalid_asn:'No. RIPEstat found permissions covering '+prefix+', but none permits '+network+' to announce this range. Check the allowed networks below. A mismatch alone cannot establish malicious activity.',
+    invalid_length:'No. The proposed range '+prefix+' is smaller than the permission allows '+network+' to announce separately. Compare /'+prefix.split('/')[1]+' with the largest allowed slash number below.',
+    unknown:'Unknown. RIPEstat found no published permission covering '+prefix+', so it cannot confirm or rule out permission for '+network+'.',
+  }[state];
+}

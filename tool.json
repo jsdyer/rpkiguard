@@ -1,7 +1,7 @@
 {
   "id": "rpkiguard",
   "title": "RPKI Guard",
-  "description": "Check whether a route origin ASN and prefix are authorized by published ROAs.",
+  "description": "Enter a public IP address to see which network announces its address range and whether published routing permissions allow it.",
   "category": "liminal-tools",
   "tags": [
     "bgp",
@@ -11,7 +11,9 @@
     "invalid",
     "routing",
     "max",
-    "length"
+    "length",
+    "IP address",
+    "route authorization"
   ],
   "icon": "badge-check",
   "url": "/rpkiguard/",
@@ -20,6 +22,6 @@
   "access": "browser",
   "data_info": {
     "mode": "live",
-    "detail": "RIPEstat checks the submitted prefix and origin ASN on demand."
+    "detail": "RIPEstat reports observed routes and checks the network number and address range against published authorizations."
   }
 }

@@ -56,3 +56,8 @@ td:first-child{font-family:var(--mono)}
 details summary{font-weight:700;cursor:pointer}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:630px){.grid{grid-template-columns:1fr}.nav{align-items:flex-start}.chip{font-size:.74rem}}
+.hero{padding-block:clamp(1.6rem,4vw,3rem)}
+.chips button{padding:.6rem .72rem}
+.result,.badge,.chips button{overflow-wrap:anywhere}
+.result,.status{scroll-margin-top:1rem}
+#meaning{font-size:1.15rem;font-weight:650}

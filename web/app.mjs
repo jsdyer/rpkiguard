@@ -1,4 +1,4 @@
-import { STATES, asnOf, ipOf, prefixOf, apiURL, unpack } from './model.mjs';
+import { STATES, asnOf, ipOf, prefixOf, apiURL, unpack, explanation } from './model.mjs?v=ip';
 
 const $ = id => document.getElementById(id);
 const form = $('validation');
@@ -22,7 +22,8 @@ function message(error) {
   return error.message || 'The lookup could not finish.';
 }
 
-async function validate() {
+async function validate(observed = null) {
+  if (!observed) $('origins').hidden = true;
   validation?.abort();
   discovery?.abort();
   $('result').hidden = true;
@@ -35,12 +36,22 @@ async function validate() {
   const url = apiURL('rpki-validation', { resource: a, prefix: p });
   history.replaceState(null, '', '#' + new URLSearchParams({ asn: a, prefix: p }));
   note('Checking published route authorizations…');
+  status.focus();
   try {
     const source = unpack(await query(url, task.signal), a, p);
     if (task.signal.aborted) return;
     $('result').dataset.state = source.state;
     $('verdict').textContent = STATES[source.state][0];
-    $('meaning').textContent = STATES[source.state][1];
+    $('observation').replaceChildren();
+    if (observed) {
+      const link=document.createElement('a');
+      link.href=observed.url;
+      link.textContent='See the observed route';
+      $('observation').append('RIPEstat saw AS'+a+' announcing '+p+', the range containing '+observed.ip+'. ',link);
+    } else {
+      $('observation').textContent='This checks the pair you entered. Whether the network actually announces this route is a separate question.';
+    }
+    $('meaning').textContent = explanation(source.state,a,p);
     $('subject').textContent = 'AS' + a + ' · ' + p;
     const time = source.time ? new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(source.time) ? source.time : source.time + 'Z') : null;
     $('lookup-time').textContent = 'Validator ' + source.validator + ' · ' + (time && Number.isFinite(time.getTime()) ? time.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC') : 'retrieved just now');
@@ -59,7 +70,8 @@ async function validate() {
     $('raw').href = url;
     $('history').href = 'https://coolcode.ca/routearchaeologist/#' + new URLSearchParams({ q: p });
     $('result').hidden = false;
-    note('Lookup complete.');
+    note('Lookup complete. The copy link saves the network and range for a fresh permission check.');
+    $('result').focus();
   } catch (error) {
     if (!task.signal.aborted) note(message(error), true);
   }
@@ -71,31 +83,42 @@ document.querySelectorAll('[data-asn]').forEach(button => button.addEventListene
   prefix.value = button.dataset.prefix;
   validate();
 }));
+document.querySelectorAll('[data-ip]').forEach(button=>button.addEventListener('click',()=>{
+  $('discovery').elements.ip.value=button.dataset.ip;
+  $('discovery').requestSubmit();
+}));
 $('discovery').addEventListener('submit', async event => {
   event.preventDefault();
   discovery?.abort();
   validation?.abort();
   $('origins').hidden = true;
+  $('result').hidden=true;
   const ip = ipOf(event.currentTarget.elements.ip.value);
   if (!ip) { note('Enter one complete IP address without a prefix length.', true); return; }
   const task = new AbortController();
   discovery = task;
-  note('Finding observed route origins…');
+  history.replaceState(null,'','#'+new URLSearchParams({ip}));
+  note('Finding the network and address range…');
+  status.focus();
   try {
-    const response = await query(apiURL('network-info', { resource: ip }), task.signal);
+    const url=apiURL('network-info', { resource: ip });
+    const response = await query(url, task.signal);
     if (task.signal.aborted) return;
     const p = prefixOf(response?.data?.prefix);
     const choices = [...new Set((Array.isArray(response?.data?.asns) ? response.data.asns : []).map(asnOf).filter(Boolean))];
     if (!p || !choices.length) { note('RIPEstat returned no observed origin for this address. A known ASN and prefix can still be validated.'); return; }
+    const check=a=>{asn.value=a;prefix.value=p;return validate({ip,url});};
+    if(choices.length===1){await check(choices[0]);return;}
     const buttons = choices.map(a => {
       const button = document.createElement('button');
       button.textContent = 'Validate AS' + a + ' · ' + p;
-      button.addEventListener('click', () => { asn.value = a; prefix.value = p; validate(); });
+      button.addEventListener('click', () => check(a));
       return button;
     });
     $('origins').replaceChildren(...buttons);
     $('origins').hidden = false;
-    note('Found ' + choices.length + ' observed origin' + (choices.length === 1 ? '' : 's') + ' for ' + p + '.');
+    buttons[0].focus();
+    note('Choose a network above. Found ' + choices.length + ' observed origin' + (choices.length === 1 ? '' : 's') + ' for ' + p + '.');
   } catch (error) {
     if (!task.signal.aborted) note(message(error), true);
   }
@@ -106,7 +129,11 @@ $('copy').addEventListener('click', async () => {
 });
 const params = new URLSearchParams(location.hash.slice(1));
 if (params.has('asn') && params.has('prefix')) {
+  $('advanced').open=true;
   asn.value = params.get('asn');
   prefix.value = params.get('prefix');
   note('Shared lookup ready. Select Validate to query RIPEstat.');
+} else if(params.has('ip')) {
+  $('discovery').elements.ip.value=params.get('ip');
+  note('Shared address ready. Select Check route to query RIPEstat.');
 }

@@ -18,7 +18,8 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch()
+                import os
+                browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page=browser.new_page(viewport={'width':1280,'height':900})
                 errors=[];failed=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
@@ -28,7 +29,20 @@ def main():
                 response=page.goto(f'http://127.0.0.1:{server.server_port}/{SLUG}/')
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
+                page.route('https://stat.ripe.net/data/network-info/**',lambda route:route.fulfill(json={'data':{'prefix':'193.0.0.0/21','asns':['3333']}}))
+                page.locator('[name=ip]').fill('193.0.0.1')
+                page.locator('#discovery button').click()
+                expect(page.locator('#observation')).to_contain_text('193.0.0.1')
+                expect(page.locator('#meaning')).to_contain_text('AS3333')
+                page.route('https://stat.ripe.net/data/network-info/**',lambda route:route.fulfill(json={'data':{'prefix':'193.0.0.0/21','asns':['3333','15169']}}))
+                page.locator('#discovery button').click()
+                expect(page.locator('#origins button')).to_have_count(2)
+                expect(page.locator('#result')).to_be_hidden()
+                page.locator('#origins button').first.click()
+                expect(page.locator('#result')).to_be_visible()
+                page.locator('#advanced summary').click()
                 page.locator('#validation button').click()
+                expect(page.locator('#observation')).to_contain_text('pair you entered')
                 expect(page.locator('#verdict')).to_have_text('Valid origin')
                 expect(page.locator('#subject')).to_contain_text('3333')
                 for width,height in [(1280,900),(390,844),(320,700)]:

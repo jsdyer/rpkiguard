@@ -1,10 +1,12 @@
 # RPKI Guard
 
 <!-- coolcode:guide -->
-Submit an ASN and prefix to inspect the validation result and covering authorizations. A shared link only fills the form; select Validate to send it to RIPEstat, and distinguish an unauthorized origin from a prefix that exceeds the allowed length.
+Try 8.8.8.8. RIPEstat finds the network announcing that address range and checks its published permission. Choose a network if several appear. Open the exact route form to test a different network or a smaller range. A valid result says nothing about website safety.
 <!-- /coolcode:guide -->
 
 Run `python3 scripts/build.py`, then serve `dist/`, or publish it through GitHub Pages. There are no build dependencies or credentials.
+
+Edit the public example buttons in web/index.html. The IP form accepts other IPv4 and IPv6 addresses. With one observed origin, the app automatically checks the pair. With several, the visitor chooses. A link ending in `#ip=8.8.8.8` fills the address without sending it. The result link saves only the exact network and range, so it repeats the permission check even if the observed route later changes.
 
 The browser queries the RIPEstat RPKI Validation and Network Info endpoints after the user submits a form. The former queries Routinator and returns the classification and covering validated payloads. The latter uses observed BGP data. Route history links open CoolCode Route Archaeologist. Shared links populate the query without transmitting it until the user selects Validate.
 
