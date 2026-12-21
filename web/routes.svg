@@ -1,0 +1,39 @@
+<svg viewBox="0 0 440 225" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Stylised routing diagram with an authorization check. -->
+  <defs>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#157a71" opacity=".26"/>
+    </pattern>
+    <g id="junction" stroke="#11373b" stroke-width="2.5">
+      <circle r="10" fill="#fffef4"/><circle r="4" fill="#11373b"/>
+    </g>
+    <g id="router" stroke="#103c40" stroke-width="2.5">
+      <path d="M-29-6V10A29 13 0 0 0 29 10V-6" fill="#10aa98"/>
+      <ellipse cy="-6" rx="29" ry="13" fill="#e4fff4"/>
+      <path d="M-14-12L14 0M-14 0L14-12M-10-6L-15-12H-7M6-1H15L11-6M-14-4V0H-6M6-12H15V-8" stroke-width="2"/>
+      <path d="M-18 8V12M-13 10V14M-8 11V15" stroke="#eaffd7"/>
+    </g>
+  </defs>
+  <circle cx="223" cy="110" r="109" fill="#c8e4d7"/>
+  <path fill="url(#dots)" d="M30 26H411V204H30Z"/>
+  <g stroke="#3f7973" stroke-width="2.5">
+    <path d="M22 112H49L122 39H318L394 115H422M44 112L115 183H332L392 122"/>
+    <path stroke-dasharray="5 7" d="M116 181L187 110L120 43M318 39L250 110L329 184M120 39H40M322 183H407"/>
+  </g>
+  <g>
+    <use href="#junction" x="54" y="39"/><use href="#junction" x="116" y="183"/>
+    <use href="#junction" x="318" y="39"/><use href="#junction" x="402" y="183"/>
+    <use href="#router" x="122" y="39"/><use href="#router" x="331" y="183"/>
+  </g>
+  <path d="M45 112H393" stroke="#11373b" stroke-width="12"/>
+  <path d="M45 112H393" stroke="#ff853e" stroke-width="7"/>
+  <path d="M98 104L107 112L98 120M121 104L130 112L121 120M308 104L317 112L308 120M331 104L340 112L331 120" stroke="#123739" stroke-width="4"/>
+  <use href="#router" x="45" y="110"/><use href="#router" x="394" y="110"/>
+  <path d="M224 42Q255 62 289 65L287 109Q284 162 224 191Q163 160 160 109L159 65Q196 61 224 42" fill="#124243" stroke="#11373b" stroke-width="3"/>
+  <path d="M219 34Q250 54 284 57L282 101Q279 154 219 183Q158 152 155 101L154 57Q191 53 219 34" fill="#12b09e" stroke="#11373b" stroke-width="4"/>
+  <path d="M219 46Q248 64 273 66L271 102Q267 145 219 171Q171 145 166 102L165 66Q194 62 219 46" stroke="#cdfedb" stroke-width="2.3"/>
+  <path d="M219 46V171Q267 145 271 102L273 66Q248 64 219 46" fill="#086e68" fill-opacity=".42"/>
+  <path d="M188 104L208 124L251 81" stroke="#084947" stroke-width="15"/>
+  <path d="M188 101L208 121L251 78" stroke="#fffadf" stroke-width="11"/>
+  <g stroke="#11373b" stroke-width="2"><path d="M20 166V180M13 173H27M395 21V35M388 28H402M257 196V208M251 202H263"/></g>
+</svg>

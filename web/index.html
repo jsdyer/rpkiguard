@@ -6,17 +6,26 @@
   <meta name="description" content="Enter a public IP address to see which network announces its address range and whether published routing permissions allow it.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://stat.ripe.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>RPKI Route Authorization Checker · CoolCode</title>
-  <link rel="stylesheet" href="style.css?v=ip">
-  <script type="module" src="app.mjs?v=ip"></script>
+  <link rel="stylesheet" href="style.css?v=routes">
+  <script type="module" src="app.mjs?v=routes"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/rpkiguard/">
 </head>
 <body>
-<header class="mast"><nav class="wrap nav" aria-label="Main"><a class="brand" href="https://coolcode.ca/">$_ CoolCode.ca</a><a href="https://coolcode.ca/routearchaeologist/">Route Archaeologist ↗</a></nav>
-<div class="wrap hero"><h1>RPKI <span>Guard</span></h1><p>When a network tells the internet it can deliver traffic to a group of addresses, does it have permission to announce that route? Check one public IP address to find out.</p></div></header>
+<header class="mast"><nav class="wrap nav" aria-label="Main"><a class="brand" href="https://coolcode.ca/">← CoolCode.ca</a><a href="https://coolcode.ca/routearchaeologist/">Route Archaeologist ↗</a></nav>
+<div class="wrap hero">
+  <div class="heading">
+    <div class="category">Route origin validation</div>
+    <h1>RPKI <span>Guard</span></h1>
+    <p>Which network announces an IP address range? See whether the address holder has authorized that network to announce it.</p>
+  </div>
+  <img width="440" height="225" src="./routes.svg" alt="">
+</div></header>
 <main class="wrap stack" id="main">
-  <section class="panel stack" aria-labelledby="discovery-heading">
+  <section class="panel stack lookup" aria-labelledby="discovery-heading">
+    <div class="row spread">
     <h2 id="discovery-heading">Check an IP address</h2>
+    <button id="to-advanced" type="button">Use an ASN and prefix ↓</button></div>
     <form id="discovery"><div class="row"><label class="field">Public IPv4 or IPv6 address<input name="ip" placeholder="8.8.8.8" maxlength="48" spellcheck="false" required></label><button class="primary">Check route</button></div></form>
     <div class="chips" aria-label="Run an example"><strong>Try one</strong>
       <button data-ip="8.8.8.8">Google · 8.8.8.8</button>
@@ -39,9 +48,22 @@
       <button data-asn="3333" data-prefix="193.0.0.0/24">Smaller range · /24</button>
     </div>
   </details>
+  <div id="saved" hidden>
+    <div class="row spread"><h2 id="comparison-title" tabindex="-1">Route comparison</h2><button id="forget">Clear comparison</button></div>
+    <div class="pair">
+      <div><h3>Kept result</h3><div id="prior"></div></div>
+      <div><h3>Latest check</h3><div id="latest"></div></div>
+    </div>
+    <p class="muted">Kept in this tab until you clear it or reload. The copy link includes only the latest network and range.</p>
+  </div>
   <p id="status" tabindex="-1" class="status" role="status">Live queries go to RIPE NCC after submission.</p>
   <section id="result" tabindex="-1" class="panel stack result" aria-labelledby="verdict" hidden>
     <div class="row spread"><h2 id="verdict"></h2><span id="subject" class="badge"></span></div>
+    <div class="row actions">
+      <button id="keep">Keep for comparison</button>
+      <button id="compare" hidden>See both results ↑</button>
+      <button id="another">Check another IP ↑</button>
+    </div>
     <p id="observation"></p><p id="meaning"></p>
     <p>RPKI checks permission to announce a route. It cannot tell you whether a website is trustworthy, whether a connection works or why a route changed.</p>
     <p id="lookup-time" class="muted"></p>

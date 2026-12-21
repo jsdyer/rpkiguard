@@ -45,6 +45,16 @@ def main():
                 expect(page.locator('#observation')).to_contain_text('pair you entered')
                 expect(page.locator('#verdict')).to_have_text('Valid origin')
                 expect(page.locator('#subject')).to_contain_text('3333')
+                page.locator('#keep').click()
+                expect(page.locator('#prior')).to_contain_text('AS3333')
+                page.locator('#to-advanced').click()
+                expect(page.locator('input[name=asn]')).to_be_focused()
+                page.locator('#validation button').click()
+                expect(page.locator('#latest')).to_contain_text('Valid origin')
+                page.locator('#compare').click()
+                expect(page.locator('#comparison-title')).to_be_focused()
+                page.locator('#forget').click()
+                expect(page.locator('#saved')).to_be_hidden()
                 for width,height in [(1280,900),(390,844),(320,700)]:
                     page.set_viewport_size({'width':width,'height':height})
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'horizontal overflow at {width}px'

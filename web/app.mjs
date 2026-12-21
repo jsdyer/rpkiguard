@@ -11,6 +11,66 @@ function note(message, error = false) {
   status.dataset.error = String(error);
 }
 
+// Results stay in memory. Comparing them never submits a second lookup.
+let kept = null, current = null;
+function card(container, item) {
+  container.replaceChildren();
+  if (!item) {
+    container.textContent = 'Check another IP or validate a network and prefix to compare.';
+    return;
+  }
+  const verdict = document.createElement('strong');
+  verdict.textContent = item.verdict;
+  const subject = document.createElement('code');
+  subject.textContent = item.subject;
+  const detail = document.createElement('small');
+  detail.textContent = item.time;
+  container.append(subject, verdict, detail);
+}
+function renderPair() {
+  $('saved').hidden = !kept;
+  $('compare').hidden = !kept || !current || kept === current;
+  $('keep').textContent = kept === current && kept ? 'Kept for comparison' : kept ? 'Replace kept result' : 'Keep for comparison';
+  $('keep').disabled = !!kept && kept === current;
+  if (kept) {
+    card($('prior'), kept);
+    card($('latest'), current === kept ? null : current);
+  } else {
+    $('prior').replaceChildren();
+    $('latest').replaceChildren();
+  }
+}
+function clearCurrent() {
+  current = null;
+  $('result').hidden = true;
+  renderPair();
+}
+function another() {
+  const input = $('discovery').elements.ip;
+  input.focus();
+  input.select();
+}
+$('another').onclick = another;
+$('to-advanced').onclick = () => {
+  $('advanced').open = true;
+  asn.focus();
+  asn.select();
+};
+$('keep').onclick = () => {
+  if (!current) return;
+  kept = current;
+  renderPair();
+  note('Result kept in this tab. Run a second check to compare.');
+  $('comparison-title').focus();
+};
+$('forget').onclick = () => {
+  kept = null;
+  renderPair();
+  if (current) $('keep').focus();
+  else another();
+};
+$('compare').onclick = () => $('comparison-title').focus();
+
 async function query(url, signal) {
   const r = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(14000)]), credentials: 'omit' });
   if (!r.ok) throw new Error('RIPEstat returned HTTP ' + r.status + '. Try again shortly.');
@@ -26,7 +86,7 @@ async function validate(observed = null) {
   if (!observed) $('origins').hidden = true;
   validation?.abort();
   discovery?.abort();
-  $('result').hidden = true;
+  clearCurrent();
   const a = asnOf(asn.value), p = prefixOf(prefix.value);
   if (!a || !p) { note('Enter an ASN and a valid IPv4 or IPv6 prefix including its length.', true); return; }
   asn.value = 'AS' + a;
@@ -59,6 +119,7 @@ async function validate(observed = null) {
       const tr = document.createElement('tr');
       for (const value of [row.prefix, 'AS' + row.origin, '/' + row.max_length, STATES[row.validity]?.[0] ?? row.validity ?? 'Unspecified']) {
         const td = document.createElement('td');
+        td.dataset.label = ['Published range', 'Allowed network', 'Largest slash number', 'Match'][tr.cells.length];
         td.textContent = value;
         tr.append(td);
       }
@@ -69,6 +130,8 @@ async function validate(observed = null) {
     $('roa-data').hidden = !rows.length;
     $('raw').href = url;
     $('history').href = 'https://coolcode.ca/routearchaeologist/#' + new URLSearchParams({ q: p });
+    current = { subject: $('subject').textContent, verdict: $('verdict').textContent, time: $('lookup-time').textContent };
+    renderPair();
     $('result').hidden = false;
     note('Lookup complete. The copy link saves the network and range for a fresh permission check.');
     $('result').focus();
@@ -92,7 +155,7 @@ $('discovery').addEventListener('submit', async event => {
   discovery?.abort();
   validation?.abort();
   $('origins').hidden = true;
-  $('result').hidden=true;
+  clearCurrent();
   const ip = ipOf(event.currentTarget.elements.ip.value);
   if (!ip) { note('Enter one complete IP address without a prefix length.', true); return; }
   const task = new AbortController();

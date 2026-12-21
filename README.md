@@ -12,6 +12,8 @@ The browser queries the RIPEstat RPKI Validation and Network Info endpoints afte
 
 The first two examples use the RIPE NCC's documented `AS3333 / 193.0.0.0/21` pair and an alternate origin. Actual reports reflect the upstream data at lookup time. See [RIPEstat's validation documentation](https://stat.ripe.net/docs/data-api/api-endpoints/rpki-validation).
 
+Use **Keep for comparison** after a result and submit another check to see the two network/prefix pairs, verdicts and validator times together. **Use an ASN and prefix** opens the exact-route form without a lookup. The comparison is kept only in memory until cleared or reloaded. **Copy lookup link** continues to include the current pair alone.
+
 ## Regression checks
 
 Pull requests that change code run logic tests and Chromium checks at this tool’s
